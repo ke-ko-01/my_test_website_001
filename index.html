@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Have You Seen This Man?</title>
+    <style>
+        /* 基本スタイル設定 */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        /* 画像表示コンテナ */
+        .image-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 0.1s ease;
+        }
+
+        /* This Man 画像のスタイル */
+        #this-man-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.1s ease-out;
+            filter: grayscale(100%) contrast(120%);
+        }
+
+        /* テキストのオーバーレイ表示 */
+        .overlay-text {
+            position: absolute;
+            bottom: 10%;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 0.5rem;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            animation: flicker 3s infinite;
+            pointer-events: none;
+        }
+
+        /* グリッチアニメーション用のクラス */
+        .glitch-active {
+            animation: glitch-flash 0.3s ease-out;
+        }
+
+        /* テキストの明滅効果 */
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                opacity: 0.8;
+                text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            }
+            20%, 24%, 55% {
+                opacity: 0.2;
+                text-shadow: none;
+            }
+        }
+
+        /* 画面フラッシュとグリッチの演出 */
+        @keyframes glitch-flash {
+            0% {
+                filter: invert(1);
+                background-color: #ff0000;
+            }
+            50% {
+                filter: grayscale(100%) contrast(300%) invert(0);
+                background-color: #000000;
+                transform: scale(1.05) translate(5px, -5px);
+            }
+            100% {
+                filter: grayscale(100%) contrast(120%);
+                transform: scale(1) translate(0, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="image-container" id="container">
+        <!-- This Man の画像ファイルを参照 -->
+        <img id="this-man-image" src="this_man.png" alt="This Man">
+        <div class="overlay-text">HAVE YOU SEEN THIS MAN?</div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const img = document.getElementById('this-man-image');
+
+        // マウスの動きに合わせて画像がわずかに動くインタラクティブ効果
+        window.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 30;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 30;
+            img.style.transform = `translate(${xAxis}px, ${yAxis}px) scale(1.02)`;
+        });
+
+        // Web Audio API を用いてクリック時に不気味な低周波の音を鳴らす
+        function playSpookySound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioContext();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(55, audioCtx.currentTime); // A1の低音
+                osc.frequency.exponentialRampToValueAtTime(25, audioCtx.currentTime + 0.35);
+
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
+            } catch (e) {
+                console.error("オーディオの再生に失敗しました:", e);
+            }
+        }
+
+        // クリック時の演出トリガー
+        container.addEventListener('click', () => {
+            // アニメーションのリセットと再適用
+            container.classList.remove('glitch-active');
+            void container.offsetWidth; // リフローをトリガー
+            container.classList.add('glitch-active');
+
+            // 効果音の再生
+            playSpookySound();
+        });
+    </script>
+</body>
+</html>
